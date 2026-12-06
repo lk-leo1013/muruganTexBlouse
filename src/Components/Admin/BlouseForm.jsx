@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { storage } from '../../lib/firebase';
 import { insertBlouse, updateBlouse } from '../../lib/db';
 import './BlouseForm.css';
+
+const CLOUDINARY_CLOUD = 'caqlejqp';
+const CLOUDINARY_PRESET = 'murugantex_uploads';
 
 const FABRIC_OPTIONS = [
   'Georgette', 'Pure Silk', 'Kanjivaram Silk', 'Pure Cotton',
@@ -29,11 +30,19 @@ const defaultForm = {
   colors: [defaultColor()],
 };
 
-async function uploadToStorage(file) {
-  const path = `blouse-images/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-  const storageRef = ref(storage, path);
-  await uploadBytes(storageRef, file);
-  return getDownloadURL(storageRef);
+async function uploadToCloudinary(file) {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', CLOUDINARY_PRESET);
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!res.ok) throw new Error('Upload failed');
+  const data = await res.json();
+  return data.secure_url;
 }
 
 const BlouseForm = ({ blouse, onClose }) => {
@@ -93,7 +102,7 @@ const BlouseForm = ({ blouse, onClose }) => {
     setUploading(true);
     try {
       const urls = await Promise.all(
-        Array.from(files).map(file => uploadToStorage(file))
+        Array.from(files).map(file => uploadToCloudinary(file))
       );
       setForm(f => ({
         ...f,
