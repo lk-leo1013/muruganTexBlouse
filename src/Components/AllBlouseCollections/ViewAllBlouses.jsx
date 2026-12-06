@@ -284,7 +284,7 @@ const ViewAllBlouses = () => {
                   aria-label={`View details for ${b.name}`}
                 >
                   <div className="product-image-wrap">
-                    <img src={cardImg} alt={b.name} className="product-image" />
+                    <img src={cardImg} alt={b.name} className="product-image" loading="lazy" />
                     {effectiveBadge(b) && (
                       <span className={`product-badge ${effectiveBadge(b) === 'BESTSELLER' ? 'badge-bestseller' : 'badge-new'}`}>
                         {effectiveBadge(b)}
