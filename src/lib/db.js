@@ -1,69 +1,77 @@
-// Local storage DB — drop-in replacement until a real DB is wired up.
-// To switch to Supabase: replace the functions below with supabase.from('blouses')... calls.
+import {
+  collection, getDocs, addDoc, updateDoc, deleteDoc, doc, increment,
+} from 'firebase/firestore';
+import { db } from './firebase';
 
-const KEY = 'murugan_blouses';
-
-function load() {
-  try { return JSON.parse(localStorage.getItem(KEY) || '[]'); }
-  catch { return []; }
-}
-
-function save(data) {
-  localStorage.setItem(KEY, JSON.stringify(data));
-}
+const COL = 'blouses';
 
 export async function fetchBlouses({ orderBy = 'created_at', ascending = false, limit } = {}) {
-  let data = load();
-  data.sort((a, b) => {
-    const av = a[orderBy] ?? 0;
-    const bv = b[orderBy] ?? 0;
-    if (typeof av === 'number' || typeof bv === 'number') {
-      return ascending ? (Number(av) - Number(bv)) : (Number(bv) - Number(av));
-    }
-    return ascending ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1);
-  });
-  if (limit) data = data.slice(0, limit);
-  return { data, error: null };
+  try {
+    const snap = await getDocs(collection(db, COL));
+    let data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    // Client-side sort (avoids needing Firestore composite indexes)
+    data.sort((a, b) => {
+      const av = a[orderBy] ?? 0;
+      const bv = b[orderBy] ?? 0;
+      if (typeof av === 'number' || typeof bv === 'number') {
+        return ascending ? (Number(av) - Number(bv)) : (Number(bv) - Number(av));
+      }
+      return ascending ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1);
+    });
+
+    if (limit) data = data.slice(0, limit);
+    return { data, error: null };
+  } catch (e) {
+    return { data: [], error: e.message };
+  }
 }
 
 export async function insertBlouse(record) {
-  const blouses = load();
-  const newBlouse = {
-    ...record,
-    id: crypto.randomUUID(),
-    contactClicks: 0,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
-  blouses.push(newBlouse);
-  save(blouses);
-  return { error: null };
+  try {
+    await addDoc(collection(db, COL), {
+      stock: 0,
+      sold: 0,
+      stockOver: false,
+      ...record,
+      contactClicks: 0,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+    return { error: null };
+  } catch (e) {
+    return { error: e.message };
+  }
 }
 
 export async function updateBlouse(id, record) {
-  const blouses = load();
-  const idx = blouses.findIndex(b => b.id === id);
-  if (idx === -1) return { error: 'Not found' };
-  blouses[idx] = { ...blouses[idx], ...record, updated_at: new Date().toISOString() };
-  save(blouses);
-  return { error: null };
+  try {
+    await updateDoc(doc(db, COL, id), {
+      ...record,
+      updated_at: new Date().toISOString(),
+    });
+    return { error: null };
+  } catch (e) {
+    return { error: e.message };
+  }
 }
 
 export async function deleteBlouse(id) {
-  save(load().filter(b => b.id !== id));
-  return { error: null };
+  try {
+    await deleteDoc(doc(db, COL, id));
+    return { error: null };
+  } catch (e) {
+    return { error: e.message };
+  }
 }
 
 // Called every time a user taps "Contact to Order" for a blouse.
 // Top 30 blouses by contactClicks (with at least 1 click) are
 // automatically shown as BESTSELLER in the storefront.
-export function incrementClickCount(id) {
-  const blouses = load();
-  const idx = blouses.findIndex(b => b.id === id);
-  if (idx === -1) return;
-  blouses[idx] = {
-    ...blouses[idx],
-    contactClicks: (blouses[idx].contactClicks || 0) + 1,
-  };
-  save(blouses);
+export async function incrementClickCount(id) {
+  try {
+    await updateDoc(doc(db, COL, id), { contactClicks: increment(1) });
+  } catch {
+    // ignore — non-critical
+  }
 }

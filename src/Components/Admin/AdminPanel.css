@@ -271,9 +271,226 @@
 .ap-btn-del { color: #e74c3c; }
 .ap-btn-del:hover { background: #fdf5f5; }
 
+/* Summary Stats */
+.ap-stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.ap-stat-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.ap-stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #1a1a1a;
+  line-height: 1;
+}
+
+.ap-stat-label {
+  font-size: 0.75rem;
+  color: #999;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ap-stat-sold .ap-stat-value { color: #1a7a4a; }
+.ap-stat-warn .ap-stat-value { color: #c0392b; }
+
+/* Tabs */
+.ap-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #e8e8e8;
+}
+
+.ap-tab {
+  padding: 0.65rem 1.4rem;
+  border: none;
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #999;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.15s;
+}
+
+.ap-tab:hover { color: #555; }
+
+.ap-tab.active {
+  color: #8b1a1a;
+  border-bottom-color: #8b1a1a;
+}
+
+/* Stock Over badge on card image */
+.ap-badge-stock-over {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #c0392b;
+  color: #fff;
+}
+
+/* Stock info on card */
+.ap-card-stock-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+}
+
+.ap-stock-info { color: #555; }
+.ap-stock-num { font-weight: 700; color: #1a1a1a; }
+
+.ap-sold-info { color: #555; }
+.ap-sold-num { font-weight: 700; color: #1a7a4a; }
+
+/* Card actions — now 3 buttons */
+.ap-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid #f0f0f0;
+}
+
+.ap-btn-stock {
+  padding: 0.6rem;
+  border: none;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-left: 1px solid #f0f0f0;
+  border-right: 1px solid #f0f0f0;
+}
+
+.ap-btn-stockover { color: #c0392b; }
+.ap-btn-stockover:hover { background: #fdf5f5; }
+
+.ap-btn-instock { color: #1a7a4a; }
+.ap-btn-instock:hover { background: #edfaf3; }
+
+/* Inventory Table */
+.ap-inv-table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+
+.ap-inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.ap-inv-table th {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #999;
+  border-bottom: 1.5px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.ap-inv-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f7f7f7;
+  vertical-align: middle;
+}
+
+.ap-inv-table tr:last-child td { border-bottom: none; }
+
+.ap-inv-row-out td { background: #fff9f9; }
+
+.ap-inv-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.ap-inv-thumb {
+  width: 38px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex-shrink: 0;
+  background: #f0ebe4;
+}
+
+.ap-inv-fabric { color: #888; font-size: 0.82rem; }
+
+.ap-inv-colors {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.ap-inv-stock {
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+}
+
+.ap-inv-stock.ok { color: #1a7a4a; background: #edfaf3; }
+.ap-inv-stock.low { color: #d35400; background: #fef5ec; }
+.ap-inv-stock.zero { color: #c0392b; background: #fdf0ef; }
+
+.ap-inv-sold {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #1a7a4a;
+}
+
+.ap-inv-status {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+
+.ap-inv-status.in { background: #edfaf3; color: #1a7a4a; }
+.ap-inv-status.out { background: #fdf0ef; color: #c0392b; }
+
+.ap-inv-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
 @media (max-width: 600px) {
   .ap-header { padding: 0 1rem; }
   .ap-main { padding: 1.25rem 1rem; }
   .ap-title { display: none; }
   .ap-divider { display: none; }
+  .ap-stats-row { grid-template-columns: 1fr 1fr; }
+  .ap-inv-table { font-size: 0.8rem; }
+  .ap-inv-table th,
+  .ap-inv-table td { padding: 0.65rem 0.6rem; }
 }

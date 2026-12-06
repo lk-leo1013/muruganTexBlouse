@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../lib/firebase';
 import { insertBlouse, updateBlouse } from '../../lib/db';
 import './BlouseForm.css';
 
@@ -21,16 +23,17 @@ const defaultForm = {
   reviews: 0,
   sizes: ['S', 'M', 'L', 'XL', 'XXL'],
   wash_care: 'Dry clean only',
+  stock: 0,
+  sold: 0,
+  stockOver: false,
   colors: [defaultColor()],
 };
 
-function readFileAsDataURL(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('Failed to read file'));
-    reader.readAsDataURL(file);
-  });
+async function uploadToStorage(file) {
+  const path = `blouse-images/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+  const storageRef = ref(storage, path);
+  await uploadBytes(storageRef, file);
+  return getDownloadURL(storageRef);
 }
 
 const BlouseForm = ({ blouse, onClose }) => {
@@ -47,6 +50,9 @@ const BlouseForm = ({ blouse, onClose }) => {
       reviews: blouse.reviews,
       sizes: blouse.sizes || ['S', 'M', 'L', 'XL', 'XXL'],
       wash_care: blouse.wash_care || 'Dry clean only',
+      stock: blouse.stock ?? 0,
+      sold: blouse.sold ?? 0,
+      stockOver: blouse.stockOver ?? false,
       colors: (blouse.colors || []).map(c => ({
         name: c.name,
         hex: c.hex,
@@ -57,6 +63,7 @@ const BlouseForm = ({ blouse, onClose }) => {
   });
 
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
 
   const setField = (key, val) => setForm(f => ({ ...f, [key]: val }));
@@ -79,23 +86,25 @@ const BlouseForm = ({ blouse, onClose }) => {
       colors: f.colors.map((c, i) => i === idx ? { ...c, [key]: val } : c),
     }));
 
-  // Convert uploaded file to base64 and add to images
+  // Upload file to Firebase Storage and store the download URL
   const handleFilePick = async (idx, files) => {
     if (!files || files.length === 0) return;
     setError('');
+    setUploading(true);
     try {
-      const dataUrls = await Promise.all(
-        Array.from(files).map(file => readFileAsDataURL(file))
+      const urls = await Promise.all(
+        Array.from(files).map(file => uploadToStorage(file))
       );
       setForm(f => ({
         ...f,
         colors: f.colors.map((c, i) =>
-          i === idx ? { ...c, images: [...c.images, ...dataUrls] } : c
+          i === idx ? { ...c, images: [...c.images, ...urls] } : c
         ),
       }));
     } catch {
-      setError('Failed to read one or more image files.');
+      setError('Failed to upload image. Please check your internet connection and try again.');
     }
+    setUploading(false);
   };
 
   const addImageUrl = (idx) => {
@@ -151,6 +160,9 @@ const BlouseForm = ({ blouse, onClose }) => {
       reviews: parseInt(form.reviews, 10),
       sizes: form.sizes,
       wash_care: form.wash_care.trim(),
+      stock: parseInt(form.stock, 10) || 0,
+      sold: parseInt(form.sold, 10) || 0,
+      stockOver: form.stockOver,
       colors: form.colors.map(c => ({
         name: c.name.trim(),
         hex: c.hex,
@@ -248,6 +260,30 @@ const BlouseForm = ({ blouse, onClose }) => {
             </div>
           </div>
 
+          {/* Stock & Sold */}
+          <div className="bf-row three">
+            <div className="bf-group">
+              <label className="bf-label">Stock Quantity</label>
+              <input className="bf-input" type="number" min="0"
+                value={form.stock} onChange={e => setField('stock', e.target.value)}
+                placeholder="0" />
+            </div>
+            <div className="bf-group">
+              <label className="bf-label">Pieces Sold</label>
+              <input className="bf-input" type="number" min="0"
+                value={form.sold} onChange={e => setField('sold', e.target.value)}
+                placeholder="0" />
+            </div>
+            <div className="bf-group">
+              <label className="bf-label">Stock Status</label>
+              <label className={`bf-stock-toggle ${form.stockOver ? 'stock-over' : 'in-stock'}`}>
+                <input type="checkbox" hidden checked={form.stockOver}
+                  onChange={e => setField('stockOver', e.target.checked)} />
+                {form.stockOver ? 'Stock Over' : 'In Stock'}
+              </label>
+            </div>
+          </div>
+
           {/* Colours */}
           <div className="bf-colors-section">
             <div className="bf-colors-hdr">
@@ -308,14 +344,15 @@ const BlouseForm = ({ blouse, onClose }) => {
                     ))}
 
                     {/* Browse from computer */}
-                    <label className="bf-upload-tile" title="Browse from computer">
-                      <span className="bf-upload-icon">📁</span>
-                      <span>Browse</span>
+                    <label className={`bf-upload-tile ${uploading ? 'uploading' : ''}`} title="Browse from computer">
+                      <span className="bf-upload-icon">{uploading ? '⏳' : '📁'}</span>
+                      <span>{uploading ? 'Uploading…' : 'Browse'}</span>
                       <input
                         type="file"
                         accept="image/*"
                         multiple
                         hidden
+                        disabled={uploading}
                         onChange={e => handleFilePick(idx, e.target.files)}
                       />
                     </label>
@@ -343,8 +380,8 @@ const BlouseForm = ({ blouse, onClose }) => {
 
           <div className="bf-footer">
             <button type="button" className="bf-btn-cancel" onClick={onClose}>Cancel</button>
-            <button type="submit" className="bf-btn-save" disabled={saving}>
-              {saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Add Blouse'}
+            <button type="submit" className="bf-btn-save" disabled={saving || uploading}>
+              {uploading ? 'Uploading images…' : saving ? 'Saving…' : isEdit ? 'Save Changes' : 'Add Blouse'}
             </button>
           </div>
         </form>

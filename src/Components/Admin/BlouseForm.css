@@ -362,3 +362,39 @@
 }
 
 .bf-url-add-btn:hover { background: #6e1515; }
+
+/* Stock status toggle */
+.bf-stock-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1rem;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.2s;
+  user-select: none;
+  border: 2px solid;
+}
+
+.bf-stock-toggle.in-stock {
+  background: #edfaf3;
+  color: #1a7a4a;
+  border-color: #1a7a4a;
+}
+
+.bf-stock-toggle.in-stock:hover {
+  background: #d4f5e4;
+}
+
+.bf-stock-toggle.stock-over {
+  background: #fdf0ef;
+  color: #c0392b;
+  border-color: #c0392b;
+}
+
+.bf-stock-toggle.stock-over:hover {
+  background: #fce0de;
+}
